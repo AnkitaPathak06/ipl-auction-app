@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4MWG8N70C2"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());gtag('config','G-4MWG8N70C2');
+function ga(n,p){try{gtag('event',n,p||{});}catch(e){}}
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cricket IQ</title>
@@ -710,7 +716,7 @@ function hootieContext(q){q=(q||'').toLowerCase();
    `SALES SO FAR: ${S.sales.slice(-15).map(s=>P[s[0]].name+' to '+s[1]+' '+fmt(s[2])).join('; ')||'none'}`,
    `RULES: max bid = fair price plus 15% at most, and keep the lowest start price for each other empty spot. Score is 0 to 100 from past IPL stats, recent seasons count more.`].join('\n');
 }
-function ask(q){q=q.trim();if(!q)return;const cq=document.getElementById('cq');if(cq)cq.value='';
+function ask(q){q=q.trim();if(!q)return;ga('hootie_question');const cq=document.getElementById('cq');if(cq)cq.value='';
   const local=botReply(q),hist=S.chat.slice(-6).map(c=>({who:c.who,text:String(c.html||'').replace(/<div class="mu"[\s\S]*$/,'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().slice(0,400)})).filter(c=>c.text&&!/Hootie is thinking/.test(c.text));S.chat.push({who:'me',html:esc(q)});
   if(!S.ai||location.protocol==='file:'){S.chat.push({who:'bot',html:local});render(true);return;}
   const m={who:'bot',html:'<span class="mu">Hootie is thinking...</span>'};S.chat.push(m);render(true);
@@ -802,9 +808,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('#view [data-act],#chatroot [data-act]');if(!b)return;
   const a=b.dataset.act;
   if(a==='lt')S.loginTeam=b.dataset.t;
-  else if(a==='login'){musicStop();S.me=S.loginTeam;loadS(S.me);S.sale.t=S.me==='MI'?'CSK':'MI';S.screen='app';S.tab='setup';}
+  else if(a==='login'){musicStop();S.me=S.loginTeam;loadS(S.me);S.sale.t=S.me==='MI'?'CSK':'MI';S.screen='app';S.tab='setup';ga('login',{team:S.me});}
   else if(a==='logout'){S.screen='login';setTimeout(()=>{if(S.music)musicStart();},50);S.sheet=null;S.chatOpen=false;}
-  else if(a==='tab'){S.tab=b.dataset.t;S.saleMsg='';window.scrollTo(0,0);}
+  else if(a==='tab'){S.tab=b.dataset.t;ga('screen_view',{screen_name:S.tab});S.saleMsg='';window.scrollTo(0,0);}
   else if(a==='type'){S.type=b.dataset.t;S.doneErr='';}
   else if(a==='done'){
     const pt=S.pct.reduce((x,y)=>x+y,0),wt2=S.want.reduce((x,y)=>x+y,0);
@@ -825,7 +831,7 @@ document.addEventListener('click',e=>{
   else if(a==='snd'){S.sound=!S.sound;if(S.sound)actx();}
   else if(a==='mus'){S.music=!S.music;if(S.music)musicStart();else musicStop();}
   else if(a==='delret'){{const r=S.extraRet.splice(+b.dataset.x,1)[0];if(r)S.budget=Math.round((S.budget+r.price)*100)/100;}}
-  else if(a==='save'){
+  else if(a==='save'){ga('sale_recorded');
     const price=parseFloat(S.sale.price);if(isNaN(price)){render();return;}
     const p=P[S.pid],buyer=S.sale.t,bt=teams().find(x=>x.id===buyer);
     if(price<=0){toast('Type a price above 0.');render();return;}
